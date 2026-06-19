@@ -14,18 +14,21 @@ type Props = {
 
 export default function ChannelList({ channels, categories, activeId, onSelect }: Props) {
   const [query, setQuery] = useState("")
-  const [category, setCategory] = useState<string>("Toutes")
+  const [category, setCategory] = useState<string>("Toutes les chaînes")
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return channels.filter((ch) => {
-      const matchesCategory = category === "Toutes" || ch.categories.includes(category)
-      const matchesQuery = q === "" || ch.name.toLowerCase().includes(q)
+      const matchesCategory = category === "Toutes les chaînes" || ch.categories.includes(category)
+      const matchesQuery = q === "" ||
+        ch.name.toLowerCase().includes(q) ||
+        ch.country.toLowerCase().includes(q) ||
+        ch.categories.some(cat => cat.toLowerCase().includes(q))
       return matchesCategory && matchesQuery
     })
   }, [channels, query, category])
 
-  const allCategories = ["Toutes", ...categories]
+  const allCategories = ["Toutes les chaînes", ...categories]
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3">
@@ -36,7 +39,7 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher une chaîne…"
+          placeholder="Rechercher une chaîne, un pays ou une catégorie…"
           className="w-full rounded-lg border border-border bg-card py-2.5 pl-10 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
           aria-label="Rechercher une chaîne"
         />
@@ -65,7 +68,7 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
 
       {/* Count */}
       <p className="text-xs text-muted-foreground shrink-0">
-        {filtered.length} chaîne{filtered.length !== 1 ? "s" : ""}
+        {filtered.length} chaîne{filtered.length !== 1 ? "s" : ""} disponible{filtered.length !== 1 ? "s" : ""}
       </p>
 
       {/* List */}
@@ -76,43 +79,62 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
             <p className="text-sm">Aucune chaîne ne correspond</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 p-3">
             {filtered.map((ch) => (
-              <li key={ch.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(ch)}
-                  className={cn(
-                    "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent",
-                    activeId === ch.id && "bg-accent",
-                  )}
-                  aria-current={activeId === ch.id}
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background">
-                    {ch.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => onSelect(ch)}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl border border-border bg-card/45 p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-accent/40 hover:shadow-sm",
+                  activeId === ch.id && "border-primary bg-primary/5 ring-1 ring-primary",
+                )}
+                aria-current={activeId === ch.id}
+              >
+                {/* Logo */}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-background p-1 shadow-sm">
+                  {ch.logo ? (
+                    <>
                       <img
-                        src={ch.logo || "/placeholder.svg"}
+                        src={ch.logo}
                         alt=""
                         crossOrigin="anonymous"
                         className="h-full w-full object-contain"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.style.display = "none"
+                          const parent = e.currentTarget.parentElement
+                          if (parent) {
+                            const fallback = parent.querySelector(".logo-fallback")
+                            if (fallback) fallback.classList.remove("hidden")
+                          }
                         }}
                       />
-                    ) : (
-                      <Tv className="h-4 w-4 text-muted-foreground" />
+                      <Tv className="logo-fallback hidden h-5 w-5 text-muted-foreground" />
+                    </>
+                  ) : (
+                    <Tv className="h-5 w-5 text-muted-foreground" />
+                  )}
+                </div>
+                {/* Info */}
+                <div className="min-w-0 flex-1 flex flex-col gap-1">
+                  <span className="block truncate text-sm font-semibold text-foreground leading-snug">{ch.name}</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {/* Country Badge */}
+                    <span className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground border border-border/50">
+                      {ch.country}
+                    </span>
+                    {/* Category Badge */}
+                    {ch.genre && (
+                      <span className="inline-flex items-center rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary border border-primary/10">
+                        {ch.genre}
+                      </span>
                     )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-foreground">{ch.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{ch.group}</span>
-                  </span>
-                </button>
-              </li>
+                  </div>
+                </div>
+              </button>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </section>
