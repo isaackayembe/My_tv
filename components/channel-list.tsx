@@ -30,7 +30,7 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3">
       {/* Search */}
-      <div className="relative">
+      <div className="relative shrink-0">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
@@ -43,7 +43,7 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
       </div>
 
       {/* Category filters */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrer par catégorie">
+      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar shrink-0" role="tablist" aria-label="Filtrer par catégorie">
         {allCategories.map((cat) => (
           <button
             key={cat}
@@ -52,7 +52,7 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
             aria-selected={category === cat}
             onClick={() => setCategory(cat)}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              "rounded-full border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap",
               category === cat
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -64,7 +64,7 @@ export default function ChannelList({ channels, categories, activeId, onSelect }
       </div>
 
       {/* Count */}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground shrink-0">
         {filtered.length} chaîne{filtered.length !== 1 ? "s" : ""}
       </p>
 

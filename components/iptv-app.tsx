@@ -26,7 +26,7 @@ export default function IptvApp({ channels, categories }: Props) {
 
   return (
     <main className="mx-auto flex h-[100dvh] max-w-5xl flex-col gap-4 px-4 py-4">
-      <header className="flex items-center gap-2">
+      <header className="flex items-center gap-2 shrink-0">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Tv className="h-5 w-5" />
         </span>
@@ -36,8 +36,8 @@ export default function IptvApp({ channels, categories }: Props) {
         </div>
       </header>
 
-      {/* Player: ~45% of viewport height */}
-      <div className="h-[45vh] shrink-0">
+      {/* Player: aspect-video on mobile, ~45vh on desktop */}
+      <div className="w-full aspect-video md:h-[45vh] md:aspect-auto shrink-0">
         <Player channel={current} />
       </div>
 
